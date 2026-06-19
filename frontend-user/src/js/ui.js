@@ -119,6 +119,11 @@ class UI {
     showCityPopup(city) {
         const content = `
             <div class="city-popup">
+                <div class="city-image-container" id="city-image-container">
+                    <div class="city-image-loading">
+                        <div class="loading-spinner"></div>
+                    </div>
+                </div>
                 <h2>${city.name}</h2>
                 <div class="city-meta">
                     <p><strong>人口:</strong> ${city.population}</p>
@@ -134,6 +139,57 @@ class UI {
             </div>
         `;
         this.openModal(content);
+
+        const container = document.getElementById('city-image-container');
+        const loadingEl = container.querySelector('.city-image-loading');
+
+        if (city.image) {
+            this._loadCityImage(city, container, loadingEl);
+        } else {
+            this._showImageFallback(container, loadingEl);
+        }
+    }
+
+    _loadCityImage(city, container, loadingEl) {
+        const img = document.createElement('img');
+        img.className = 'city-image';
+        img.alt = city.name;
+        img.style.display = 'none';
+
+        const onLoad = () => {
+            img.style.display = 'block';
+            if (loadingEl && loadingEl.parentNode) {
+                loadingEl.remove();
+            }
+        };
+
+        const onError = () => {
+            this._showImageFallback(container, loadingEl);
+            if (img.parentNode) {
+                img.remove();
+            }
+        };
+
+        img.addEventListener('load', onLoad);
+        img.addEventListener('error', onError);
+
+        container.appendChild(img);
+        img.src = city.image;
+    }
+
+    _showImageFallback(container, loadingEl) {
+        if (loadingEl && loadingEl.parentNode) {
+            loadingEl.innerHTML = `
+                <div class="city-image-fallback">
+                    <span class="fallback-icon">🏙️</span>
+                </div>
+            `;
+        } else {
+            const fallback = document.createElement('div');
+            fallback.className = 'city-image-fallback';
+            fallback.innerHTML = '<span class="fallback-icon">🏙️</span>';
+            container.appendChild(fallback);
+        }
     }
 
     showAchievement(ach) {
