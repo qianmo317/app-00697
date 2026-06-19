@@ -249,13 +249,23 @@ body {
   position: relative;
   background: var(--panel-bg);
   width: 90%;
-  max-width: 500px;
+  max-width: 600px;
+  max-height: 90vh;
+  overflow-y: auto;
   border-radius: 16px;
   border: 1px solid var(--border-color);
   box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
-  padding: 2rem;
+  padding: 0;
   transform: translateY(20px);
   transition: transform 0.3s ease;
+}
+
+.modal-wrapper #modal-close {
+  z-index: 10;
+}
+
+.modal-content {
+  padding: 2rem;
 }
 
 .modal-overlay.active .modal-wrapper {
@@ -279,12 +289,91 @@ body {
 }
 
 /* City Popup Content */
+.city-popup {
+  margin: -2rem -2rem 0 -2rem;
+}
+
+.city-image-container {
+  position: relative;
+  width: calc(100% + 4rem);
+  margin: -2rem -2rem 1.5rem -2rem;
+  height: 220px;
+  overflow: hidden;
+  border-radius: 16px 16px 0 0;
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.9), rgba(30, 41, 59, 0.9));
+  border-bottom: 1px solid var(--border-color);
+}
+
+.city-image {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.city-image-container.loaded .city-image {
+  opacity: 1;
+}
+
+.city-image-container::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 60px;
+  background: linear-gradient(to top, rgba(15, 23, 42, 0.9), transparent);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.city-image-container.loaded::after {
+  opacity: 1;
+}
+
+.city-image-placeholder {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  color: #64748b;
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.8), rgba(30, 41, 59, 0.8));
+  backdrop-filter: blur(4px);
+}
+
+.city-image-container.loaded .city-image-placeholder {
+  display: none;
+}
+
+.placeholder-icon {
+  width: 48px;
+  height: 48px;
+  animation: pulse-soft 2s ease-in-out infinite;
+}
+
+@keyframes pulse-soft {
+  0%, 100% { opacity: 0.5; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.05); }
+}
+
 .city-popup h2 {
   font-size: 2rem;
   color: var(--accent-color);
   margin-bottom: 1rem;
   border-bottom: 1px solid var(--border-color);
   padding-bottom: 0.5rem;
+  margin-top: 0;
 }
 
 .city-meta {
@@ -305,21 +394,13 @@ body {
   background: rgba(255, 255, 255, 0.05);
   padding: 1rem;
   border-radius: 8px;
-  margin-bottom: 1rem;
+  margin-bottom: 0;
 }
 
 .city-history h3 {
   font-size: 1rem;
   color: var(--primary-color);
   margin-bottom: 0.5rem;
-}
-
-.city-image img {
-  width: 100%;
-  height: 200px;
-  object-fit: cover;
-  border-radius: 8px;
-  border: 1px solid var(--border-color);
 }
 
 /* Game Over Modal */
@@ -698,11 +779,25 @@ body {
 
   .modal-wrapper {
     width: 95%;
+  }
+
+  .modal-content {
     padding: 1.5rem;
   }
 
-  .city-image img {
-    height: 150px;
+  .city-popup {
+    margin: -1.5rem -1.5rem 0 -1.5rem;
+  }
+
+  .city-image-container {
+    width: calc(100% + 3rem);
+    margin: -1.5rem -1.5rem 1rem -1.5rem;
+    height: 160px;
+    border-radius: 16px 16px 0 0;
+  }
+
+  .city-popup h2 {
+    font-size: 1.5rem;
   }
 
   #toast-container {

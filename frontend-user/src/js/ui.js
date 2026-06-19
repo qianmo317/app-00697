@@ -18,6 +18,8 @@ class UI {
             modalContent: document.getElementById('modal-content'),
             toastContainer: document.getElementById('toast-container')
         };
+
+        this.defaultCityImage = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MDAgNDUwIj4KICA8cmVjdCB3aWR0aD0iODAwIiBoZWlnaHQ9IjQ1MCIgZmlsbD0iIzFlMjkzYiIvPgogIDxjaXJjbGUgY3g9IjY1MCIgY3k9IjEwMCIgcj0iNDAiIGZpbGw9IiNmYmJmMjQiIG9wYWNpdHk9IjAuMyIvPgogIDxjaXJjbGUgY3g9IjY1MCIgY3k9IjEwMCIgcj0iMjUiIGZpbGw9IiNmYmJmMjQiIG9wYWNpdHk9IjAuNiIvPgogIDxwYXRoIGQ9Ik0wLDMyMCBMMTAwLDI4MCBMMTgwLDMxMCBMMjgwLDI0MCBMMzgwLDI5MCBMNDgwLDIzMCBMNTgwLDI3MCBMNjgwLDIyMCBMODAwLDI2MCBMODAwLDQ1MCBMMCw0NTAgWiIgZmlsbD0iIzMzNDE1NSIvPgogIDxwYXRoIGQ9Ik0wLDM2MCBMMTIwLDMzMCBMMjIwLDM3MCBMMzIwLDMyMCBMNDIwLDM2MCBMNTIwLDMxMCBMNjIwLDM1MCBMNzIwLDMwMCBMODAwLDMzMCBMODAwLDQ1MCBMMCw0NTAgWiIgZmlsbD0iIzQ3NTU2OSIvPgogIDxnIGZpbGw9IiM2NDc0OGIiPgogICAgPHJlY3QgeD0iMTgwIiB5PSIyNjAiIHdpZHRoPSI1MCIgaGVpZ2h0PSIxMDAiIHJ4PSIyIi8+CiAgICA8cmVjdCB4PSIyNDAiIHk9IjIzMCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjEzMCIgcng9IjIiLz4KICAgIDxyZWN0IHg9IjI5MCIgeT0iMjUwIiB3aWR0aD0iNTUiIGhlaWdodD0iMTEwIiByeD0iMiIvPgogICAgPHJlY3QgeD0iMzU1IiB5PSIyMjAiIHdpZHRoPSI0NSIgaGVpZ2h0PSIxNDAiIHJ4PSIyIi8+CiAgICA8cmVjdCB4PSI0MTAiIHk9IjI0MCIgd2lkdGg9IjUwIiBoZWlnaHQ9IjEyMCIgcng9IjIiLz4KICAgIDxyZWN0IHg9IjQ3MCIgeT0iMjEwIiB3aWR0aD0iNDAiIGhlaWdodD0iMTUwIiByeD0iMiIvPgogICAgPHJlY3QgeD0iNTIwIiB5PSIyNDUiIHdpZHRoPSI1NSIgaGVpZ2h0PSIxMTUiIHJ4PSIyIi8+CiAgPC9nPgogIDxnIGZpbGw9IiM0NzU1NjkiPgogICAgPHBvbHlnb24gcG9pbnRzPSIxODAsMjYwIDIwNSwyMjAgMjMwLDI2MCIvPgogICAgPHBvbHlnb24gcG9pbnRzPSIyNDAsMjMwIDI2MCwxOTAgMjgwLDIzMCIvPgogICAgPHBvbHlnb24gcG9pbnRzPSIyOTAsMjUwIDMxNywyMDUgMzQ1LDI1MCIvPgogICAgPHBvbHlnb24gcG9pbnRzPSIzNTUsMjIwIDM3NywxODAgNDAwLDIyMCIvPgogICAgPHBvbHlnb24gcG9pbnRzPSI0MTAsMjQwIDQzNSwxOTUgNDYwLDI0MCIvPgogICAgPHBvbHlnb24gcG9pbnRzPSI0NzAsMjEwIDQ5MCwxNzAgNTEwLDIxMCIvPgogICAgPHBvbHlnb24gcG9pbnRzPSI1MjAsMjQ1IDU0NywyMDAgNTc1LDI0NSIvPgogIDwvZz4KPC9zdmc+';
         
         this.closeModal = this.closeModal.bind(this);
         document.getElementById('modal-close').addEventListener('click', this.closeModal);
@@ -117,8 +119,25 @@ class UI {
     }
 
     showCityPopup(city) {
+        const cityImage = city.image || this.defaultCityImage;
         const content = `
             <div class="city-popup">
+                <div class="city-image-container">
+                    <div class="city-image-placeholder">
+                        <svg class="placeholder-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                            <polyline points="21 15 16 10 5 21"></polyline>
+                        </svg>
+                    </div>
+                    <img 
+                        class="city-image" 
+                        src="${cityImage}" 
+                        alt="${city.name}"
+                        onload="this.parentElement.classList.add('loaded')"
+                        onerror="this.onerror=null; this.src='${this.defaultCityImage}'; this.parentElement.classList.add('loaded', 'fallback');"
+                    />
+                </div>
                 <h2>${city.name}</h2>
                 <div class="city-meta">
                     <p><strong>人口:</strong> ${city.population}</p>
