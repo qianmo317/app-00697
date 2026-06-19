@@ -117,23 +117,75 @@ class UI {
     }
 
     showCityPopup(city) {
+        this.currentCity = city;
+        const imageUrl = city.image || '';
         const content = `
             <div class="city-popup">
-                <h2>${city.name}</h2>
-                <div class="city-meta">
-                    <p><strong>人口:</strong> ${city.population}</p>
-                    <p><strong>坐标:</strong> ${city.lat.toFixed(2)}, ${city.lng.toFixed(2)}</p>
+                <div class="city-image-container">
+                    <div class="city-image-placeholder">
+                        <div class="city-image-loading">
+                            <span class="loading-spinner"></span>
+                        </div>
+                    </div>
+                    <img 
+                        class="city-image" 
+                        data-src="${imageUrl}" 
+                        alt="${city.name}" 
+                    />
                 </div>
-                <div class="city-desc">
-                    <p>${city.desc}</p>
-                </div>
-                <div class="city-history">
-                    <h3>历史文化</h3>
-                    <p>${city.history}</p>
+                <div class="city-info">
+                    <h2>${city.name}</h2>
+                    <div class="city-meta">
+                        <p><strong>人口:</strong> ${city.population}</p>
+                        <p><strong>坐标:</strong> ${city.lat.toFixed(2)}, ${city.lng.toFixed(2)}</p>
+                    </div>
+                    <div class="city-desc">
+                        <p>${city.desc}</p>
+                    </div>
+                    <div class="city-history">
+                        <h3>历史文化</h3>
+                        <p>${city.history}</p>
+                    </div>
                 </div>
             </div>
         `;
         this.openModal(content);
+        this.initCityImage();
+    }
+
+    initCityImage() {
+        const img = this.els.modalContent.querySelector('.city-image');
+        const placeholder = this.els.modalContent.querySelector('.city-image-placeholder');
+        if (!img || !placeholder) return;
+
+        const imageUrl = img.dataset.src;
+        const cityName = this.currentCity ? this.currentCity.name : '';
+        
+        if (!imageUrl) {
+            this.showImageFallback(placeholder, cityName);
+            return;
+        }
+
+        const tempImg = new Image();
+        tempImg.onload = () => {
+            img.src = imageUrl;
+            img.style.display = 'block';
+            placeholder.style.display = 'none';
+        };
+        tempImg.onerror = () => {
+            img.style.display = 'none';
+            this.showImageFallback(placeholder, cityName);
+        };
+        tempImg.src = imageUrl;
+    }
+
+    showImageFallback(placeholder, cityName = '') {
+        placeholder.innerHTML = `
+            <div class="city-image-fallback">
+                <span class="fallback-icon">🏙️</span>
+                <span class="fallback-text">这是城市图片占位</span>
+            </div>
+        `;
     }
 
     showAchievement(ach) {
