@@ -117,8 +117,32 @@ class UI {
     }
 
     showCityPopup(city) {
+        const fallback = window.FALLBACK_CITY_IMAGE || '';
+        const primary = city.image || fallback;
+        const safeName = (city.name || '').replace(/"/g, '&quot;');
+        const onErrorHandler = fallback
+            ? `if(this.dataset.fallback!=='1'){this.dataset.fallback='1';this.src='${fallback}';}else{this.classList.add('failed');this.parentElement.classList.add('failed');}`
+            : `this.classList.add('failed');this.parentElement.classList.add('failed');`;
+
         const content = `
             <div class="city-popup">
+                <div class="city-image loading">
+                    <div class="city-image-placeholder">
+                        <span class="spinner"></span>
+                        <span class="placeholder-text">图片加载中…</span>
+                    </div>
+                    <div class="city-image-fallback">
+                        <span class="fallback-icon">🏙️</span>
+                        <span class="fallback-text">这是城市图片占位</span>
+                    </div>
+                    <img
+                        src="${primary}"
+                        alt="${safeName}"
+                        loading="eager"
+                        onload="this.parentElement.classList.remove('loading');this.classList.add('loaded');"
+                        onerror="${onErrorHandler}"
+                    />
+                </div>
                 <h2>${city.name}</h2>
                 <div class="city-meta">
                     <p><strong>人口:</strong> ${city.population}</p>
